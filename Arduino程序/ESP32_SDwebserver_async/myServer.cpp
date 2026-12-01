@@ -20,6 +20,11 @@ extern char startupMode;
 extern String pressid;
 extern String prepassword;
 extern char enableIpv6;
+extern char enableStaticIp;
+extern IPAddress staticIp;
+extern IPAddress gateway;
+extern IPAddress subnet;
+extern IPAddress dns;
 extern char webDavState;
 extern char webDavMode;
 extern int webDavPort;
@@ -169,6 +174,21 @@ void WiFiconfigRead() {
   if (configRead(config_fs, "enableIpv6", "/config.txt", buff, CONFIG_MAX_LENGTH)) {
     enableIpv6 = String2Char((char *)buff);
   }
+  if (configRead(config_fs, "enableStaticIp", "/config.txt", buff, CONFIG_MAX_LENGTH)) {
+    enableStaticIp = String2Char((char *)buff);
+  }
+  if (configRead(config_fs, "staticIp", "/config.txt", buff, CONFIG_MAX_LENGTH)) {
+    staticIp.fromString(buff);
+  }
+  if (configRead(config_fs, "gateway", "/config.txt", buff, CONFIG_MAX_LENGTH)) {
+    gateway.fromString(buff);
+  }
+  if (configRead(config_fs, "subnet", "/config.txt", buff, CONFIG_MAX_LENGTH)) {
+    subnet.fromString(buff);
+  }
+  if (configRead(config_fs, "dns", "/config.txt", buff, CONFIG_MAX_LENGTH)) {
+    dns.fromString(buff);
+  }
   if (configRead(config_fs, "webDavMode", "/config.txt", buff, CONFIG_MAX_LENGTH)) {
     webDavMode = String2Char((char *)buff);
   }
@@ -274,10 +294,18 @@ void server_sta() {
   nextServerState = MY_SERVER_STATE_AP;
   WiFi.softAPdisconnect(false);
   WiFi.mode(WIFI_STA);
+  // IPv6
   if (enableIpv6) {
     WiFi.enableIPv6(true);
   } else {
     WiFi.enableIPv6(false);
+  }
+  // 静态IP
+  if (enableStaticIp) {
+    WiFi.config(staticIp, gateway, subnet, dns);
+  } else {
+    IPAddress ip0000(0, 0, 0, 0);
+    WiFi.config(ip0000, ip0000, ip0000, ip0000);
   }
 
   // 尝试连接上次成功连接WIFI
@@ -352,10 +380,18 @@ void server_ap_sta() {
   currentServerState = MY_SERVER_STATE_AP_STA;
   nextServerState = MY_SERVER_STATE_AP;
   WiFi.mode(WIFI_AP_STA);
+  // IPv6
   if (enableIpv6) {
     WiFi.enableIPv6(true);
   } else {
     WiFi.enableIPv6(false);
+  }
+  // 静态IP
+  if (enableStaticIp) {
+    WiFi.config(staticIp, gateway, subnet, dns);
+  } else {
+    IPAddress ip0000(0, 0, 0, 0);
+    WiFi.config(ip0000, ip0000, ip0000, ip0000);
   }
 
   // 尝试连接上次成功连接WIFI
@@ -425,7 +461,7 @@ void server_ap_sta() {
       vTaskDelay(100 / portTICK_PERIOD_MS);
     }
     // vTaskDelay(1000 / portTICK_PERIOD_MS);
-    napt_disable();   // 关闭NAT
+    napt_disable();  // 关闭NAT
     mode_switch = 1;
     previousServerState = MY_SERVER_STATE_AP_STA;
     esp32_server.reset();
