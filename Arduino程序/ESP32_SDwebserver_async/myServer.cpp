@@ -301,7 +301,7 @@ void server_sta() {
   }
   // 静态IP
   if (WiFi.STA.getStatusBits() & ESP_NETIF_HAS_STATIC_IP_BIT) {   // 是否已经配置了静态IP
-    WiFi.disconnect(false, false, 1000);
+    WiFi.disconnect(false, false);
     if (enableStaticIp) {   // 启用静态IP功能
       WiFi.config(staticIp, gateway, subnet, dns);
     } else {
@@ -309,7 +309,7 @@ void server_sta() {
     }
   } else {
     if (enableStaticIp) {
-      WiFi.disconnect(false, false, 1000);
+      WiFi.disconnect(false, false);
       WiFi.config(staticIp, gateway, subnet, dns);
     }
   }
@@ -353,7 +353,6 @@ void server_sta() {
     esp32_server.on("/openvideo_mp4", HTTP_GET, openVideo_mp4);                  // 打开视频（mp4）
     esp32_server.on("/saveText", HTTP_POST, handleSaveText);                     // 保存文本到txt文件
     esp32_server.on("/getText", HTTP_GET, handleGetText);                        // 读取文本到txt文件
-    esp32_server.on("/wifiConnect", HTTP_GET, wifiConnect);                      // 跳转到网页配网
     esp32_server.on("/serverConfig", HTTP_GET, serverConfig);                    // 跳转到服务器配置
     esp32_server.on("/pageModeConversion", HTTP_GET, pageModeConversion);        // 模式转换网页
     esp32_server.on("/modeConversion", HTTP_GET, modeConversion);                // 模式转换处理
@@ -397,7 +396,7 @@ void server_ap_sta() {
   }
   // 静态IP
   if (WiFi.STA.getStatusBits() & ESP_NETIF_HAS_STATIC_IP_BIT) {   // 是否已经配置了静态IP
-    WiFi.disconnect(false, false, 1000);
+    WiFi.disconnect(false, false);
     if (enableStaticIp) {   // 启用静态IP功能
       WiFi.config(staticIp, gateway, subnet, dns);
     } else {
@@ -405,7 +404,7 @@ void server_ap_sta() {
     }
   } else {
     if (enableStaticIp) {
-      WiFi.disconnect(false, false, 1000);
+      WiFi.disconnect(false, false);
       WiFi.config(staticIp, gateway, subnet, dns);
     }
   }
@@ -458,7 +457,7 @@ void server_ap_sta() {
     esp32_server.on("/openvideo_mp4", HTTP_GET, openVideo_mp4);                  // 打开视频（mp4）
     esp32_server.on("/saveText", HTTP_POST, handleSaveText);                     // 保存文本到txt文件
     esp32_server.on("/getText", HTTP_GET, handleGetText);                        // 读取文本到txt文件
-    esp32_server.on("/wifiConnect", HTTP_GET, wifiConnect);                      // 跳转到网页配网
+    // esp32_server.on("/wifiConnect", HTTP_GET, wifiConnect);                      // 跳转到网页配网
     esp32_server.on("/serverConfig", HTTP_GET, serverConfig);                    // 跳转到服务器配置
     esp32_server.on("/pageModeConversion", HTTP_GET, pageModeConversion);        // 模式转换网页
     esp32_server.on("/modeConversion", HTTP_GET, modeConversion);                // 模式转换处理

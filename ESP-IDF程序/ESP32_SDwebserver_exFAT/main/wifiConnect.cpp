@@ -87,7 +87,7 @@ void HandleWifi(AsyncWebServerRequest *request) {
   // Serial.println("subnet:" + subnet2);
   // Serial.println("dns:" + dns2);
 
-  WiFi.disconnect(true, true);
+  WiFi.disconnect(false, true);
 
   if (ip2 == "1")  // 配置静态IP情况
   {
@@ -106,8 +106,7 @@ void HandleWifi(AsyncWebServerRequest *request) {
     WiFi.config(staticIp3, gateway3, subnet3, dns3);
   } else  // DHCP情况
   {
-    IPAddress ip0000(0, 0, 0, 0);
-    WiFi.config(ip0000, ip0000, ip0000, ip0000);
+    WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE);
   }
 
   // 尝试连接WIFI
