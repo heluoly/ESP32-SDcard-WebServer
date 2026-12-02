@@ -17,7 +17,7 @@ extern char flag_timeSet;
 extern const char *ntpServer1;
 extern const char *ntpServer2;
 
-// extern TaskHandle_t Task_Sntp;  // 网络时间同步任务
+TaskHandle_t Task_Sntp = NULL;  // 网络时间同步任务
 
 static void updateDisplayTime(const struct tm *timeinfo) {
   hour2 = timeinfo->tm_hour;
@@ -64,6 +64,7 @@ void task_sntp(void *pvParameters) {
   char ntp_completed = 0;  // 同步时间完成
 
   if (WiFi.status() != WL_CONNECTED) {
+    Task_Sntp = NULL;
     vTaskDelete(NULL);
     return;
   }
@@ -94,7 +95,18 @@ void task_sntp(void *pvParameters) {
   // UBaseType_t istack;
   // istack = uxTaskGetStackHighWaterMark(Task_Sntp);
   // printf("Task_Sntp istack = %d\n", istack);
+  Task_Sntp = NULL;
   vTaskDelete(NULL);  // 删除任务
+}
+
+// 创建网络时间同步任务
+void createSntpTaskOnce() {
+  if (Task_Sntp != NULL) {  // 任务已存在，不再重复创建
+    return;
+  }
+  if (xTaskCreatePinnedToCore(task_sntp, "Task_Sntp", 2048, NULL, 5, &Task_Sntp, 0) != pdPASS) {
+    Task_Sntp = NULL;  // 创建失败，复位句柄以便下次重试
+  }
 }
 
 

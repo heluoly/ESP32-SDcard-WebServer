@@ -38,7 +38,6 @@ extern char serverDisplayState;
 
 const String htmlHeader = "<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width\">";
 
-TaskHandle_t Task_Sntp;  // 网络时间同步任务
 
 // 跳转网页配网
 void wifiConnect(AsyncWebServerRequest *request) {
@@ -281,8 +280,8 @@ void server_ap() {
   }
   // vTaskDelay(1000 / portTICK_PERIOD_MS);
   mode_switch = 1;
-  previousServerState = MY_SERVER_STATE_AP;
   esp32_server.reset();
+  previousServerState = MY_SERVER_STATE_AP;
 }
 
 // STA模式
@@ -301,11 +300,18 @@ void server_sta() {
     WiFi.enableIPv6(false);
   }
   // 静态IP
-  if (enableStaticIp) {
-    WiFi.config(staticIp, gateway, subnet, dns);
+  if (WiFi.STA.getStatusBits() & ESP_NETIF_HAS_STATIC_IP_BIT) {   // 是否已经配置了静态IP
+    WiFi.disconnect(false, false, 1000);
+    if (enableStaticIp) {   // 启用静态IP功能
+      WiFi.config(staticIp, gateway, subnet, dns);
+    } else {
+      WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE);
+    }
   } else {
-    IPAddress ip0000(0, 0, 0, 0);
-    WiFi.config(ip0000, ip0000, ip0000, ip0000);
+    if (enableStaticIp) {
+      WiFi.disconnect(false, false, 1000);
+      WiFi.config(staticIp, gateway, subnet, dns);
+    }
   }
 
   // 尝试连接上次成功连接WIFI
@@ -317,12 +323,13 @@ void server_sta() {
       connectSuccess = 1;
       // Serial.println('\n');
       // Serial.print("Connected to ");
-      // Serial.println(WiFi.SSID());              // 通过串口监视器输出连接的WiFi名称
+      // Serial.println(WiFi.SSID());
       // Serial.print("IP address:\t");
-      // Serial.println(WiFi.localIP());           // 通过串口监视器输出ESP32-NodeMCU的IP
+      // Serial.println(WiFi.localIP());
       break;
     } else {
       vTaskDelay(500 / portTICK_PERIOD_MS);
+      Serial.print('.');
     }
   }
 
@@ -354,7 +361,9 @@ void server_sta() {
 
     // Serial.println("HTTP server started");
     // vTaskDelay(3000 / portTICK_PERIOD_MS);
-    xTaskCreatePinnedToCore(task_sntp, "Task_Sntp", 2048, NULL, 5, &Task_Sntp, 0);  // 创建网络时间同步任务
+
+    // 创建网络时间同步任务
+    createSntpTaskOnce();
 
     // 开启或关闭WebDAV
     handleWebDavService();
@@ -367,9 +376,9 @@ void server_sta() {
     }
     // vTaskDelay(1000 / portTICK_PERIOD_MS);
     mode_switch = 1;
-    previousServerState = MY_SERVER_STATE_STA;
     esp32_server.reset();
   }
+  previousServerState = MY_SERVER_STATE_STA;
 }
 
 // AP+STA模式
@@ -387,11 +396,18 @@ void server_ap_sta() {
     WiFi.enableIPv6(false);
   }
   // 静态IP
-  if (enableStaticIp) {
-    WiFi.config(staticIp, gateway, subnet, dns);
+  if (WiFi.STA.getStatusBits() & ESP_NETIF_HAS_STATIC_IP_BIT) {   // 是否已经配置了静态IP
+    WiFi.disconnect(false, false, 1000);
+    if (enableStaticIp) {   // 启用静态IP功能
+      WiFi.config(staticIp, gateway, subnet, dns);
+    } else {
+      WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE);
+    }
   } else {
-    IPAddress ip0000(0, 0, 0, 0);
-    WiFi.config(ip0000, ip0000, ip0000, ip0000);
+    if (enableStaticIp) {
+      WiFi.disconnect(false, false, 1000);
+      WiFi.config(staticIp, gateway, subnet, dns);
+    }
   }
 
   // 尝试连接上次成功连接WIFI
@@ -403,12 +419,13 @@ void server_ap_sta() {
       connectSuccess = 1;
       // Serial.println('\n');
       // Serial.print("Connected to ");
-      // Serial.println(WiFi.SSID());              // 通过串口监视器输出连接的WiFi名称
+      // Serial.println(WiFi.SSID());
       // Serial.print("IP address:\t");
-      // Serial.println(WiFi.localIP());           // 通过串口监视器输出ESP32-NodeMCU的IP
+      // Serial.println(WiFi.localIP());
       break;
     } else {
       vTaskDelay(500 / portTICK_PERIOD_MS);
+      // Serial.print('.');
     }
   }
 
@@ -449,7 +466,9 @@ void server_ap_sta() {
 
     // Serial.println("HTTP server started");
     // vTaskDelay(3000 / portTICK_PERIOD_MS);
-    xTaskCreatePinnedToCore(task_sntp, "Task_Sntp", 2048, NULL, 5, &Task_Sntp, 0);  // 创建网络时间同步任务
+    
+    // 创建网络时间同步任务
+    createSntpTaskOnce();
 
     // 开启或关闭WebDAV
     handleWebDavService();
@@ -463,9 +482,9 @@ void server_ap_sta() {
     // vTaskDelay(1000 / portTICK_PERIOD_MS);
     napt_disable();  // 关闭NAT
     mode_switch = 1;
-    previousServerState = MY_SERVER_STATE_AP_STA;
     esp32_server.reset();
   }
+  previousServerState = MY_SERVER_STATE_AP_STA;
 }
 
 
@@ -488,7 +507,7 @@ void server_wifi_connect() {
   vTaskDelay(1000 / portTICK_PERIOD_MS);  // 如果接收不到IP地址，增大该时延
   mode_switch = 1;
   esp32_server.reset();
-  // previousServerState = MY_SERVER_STATE_WIFI_CONNECT;
+  previousServerState = MY_SERVER_STATE_WIFI_CONNECT;
 }
 
 // 服务器配置
@@ -509,8 +528,9 @@ void server_config() {
     vTaskDelay(100 / portTICK_PERIOD_MS);
   }
   mode_switch = 1;
-  nextServerState = previousServerState;
   esp32_server.reset();
+  nextServerState = previousServerState;
+  previousServerState = MY_SERVER_STATE_CONFIG;
 }
 
 // 服务器回调函数

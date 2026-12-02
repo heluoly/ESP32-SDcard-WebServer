@@ -16,5 +16,6 @@ void setTime(AsyncWebServerRequest *request);
 void oledClock_Display();
 void clockRun();
 void task_sntp(void *pvParameters);
+void createSntpTaskOnce();
 
 #endif
