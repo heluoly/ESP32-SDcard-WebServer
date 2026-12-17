@@ -252,22 +252,23 @@ void server_ap() {
     isServerInitialized = 1;
   }
 
-  esp32_server.onNotFound(handleUserRequest);                                  // fallback函数
-  esp32_server.on("/filelist", HTTP_GET, listUploadFile);                      // 列出文件
-  esp32_server.on("/downloadUploadFile", HTTP_GET, downloadUploadFile);        // 下载文件（断点续传）
-  esp32_server.on("/deleteUploadFile", HTTP_GET, deleteUploadFile);            // 删除文件
-  esp32_server.on("/upload", HTTP_POST, uploadFileRespond, handleFileUpload);  // 上传文件
-  esp32_server.on("/uploadStatus", HTTP_GET, handleUploadStatus);              // 查询上传状态（断点续传）
-  esp32_server.on("/categorylist_mp4", HTTP_GET, listVideoCategories_mp4);     // 列出视频分类（mp4）
-  esp32_server.on("/videolist_mp4", HTTP_GET, listVideo_mp4);                  // 列出视频列表（mp4）
-  esp32_server.on("/openvideo_mp4", HTTP_GET, openVideo_mp4);                  // 打开视频（mp4）
-  esp32_server.on("/saveText", HTTP_POST, handleSaveText);                     // 保存文本到txt文件
-  esp32_server.on("/getText", HTTP_GET, handleGetText);                        // 读取文本到txt文件
-  esp32_server.on("/wifiConnect", HTTP_GET, wifiConnect);                      // 跳转到网页配网
-  esp32_server.on("/serverConfig", HTTP_GET, serverConfig);                    // 跳转到服务器配置
-  esp32_server.on("/pageModeConversion", HTTP_GET, pageModeConversion);        // 模式转换网页
-  esp32_server.on("/modeConversion", HTTP_GET, modeConversion);                // 模式转换处理
-  esp32_server.on("/setTime", HTTP_GET, setTime);                              // 设置时间
+  esp32_server.onNotFound(handleUserRequest);                                          // fallback函数
+  esp32_server.on("/filelist", HTTP_GET, listUploadFile);                              // 列出文件
+  esp32_server.on("/downloadUploadFile", HTTP_GET, downloadUploadFile);                // 下载文件（断点续传）
+  esp32_server.on("/deleteUploadFile", HTTP_GET, deleteUploadFile);                    // 删除文件
+  esp32_server.on("/upload", HTTP_POST, uploadFileRespond, handleFileUpload);          // 上传文件
+  esp32_server.on("/uploadRaw", HTTP_POST, uploadRawRespond, nullptr, handleRawBody);  // 二进制直传上传
+  esp32_server.on("/uploadStatus", HTTP_GET, handleUploadStatus);                      // 查询上传状态（断点续传）
+  esp32_server.on("/categorylist_mp4", HTTP_GET, listVideoCategories_mp4);             // 列出视频分类（mp4）
+  esp32_server.on("/videolist_mp4", HTTP_GET, listVideo_mp4);                          // 列出视频列表（mp4）
+  esp32_server.on("/openvideo_mp4", HTTP_GET, openVideo_mp4);                          // 打开视频（mp4）
+  esp32_server.on("/saveText", HTTP_POST, handleSaveText);                             // 保存文本到txt文件
+  esp32_server.on("/getText", HTTP_GET, handleGetText);                                // 读取文本到txt文件
+  esp32_server.on("/wifiConnect", HTTP_GET, wifiConnect);                              // 跳转到网页配网
+  esp32_server.on("/serverConfig", HTTP_GET, serverConfig);                            // 跳转到服务器配置
+  esp32_server.on("/pageModeConversion", HTTP_GET, pageModeConversion);                // 模式转换网页
+  esp32_server.on("/modeConversion", HTTP_GET, modeConversion);                        // 模式转换处理
+  esp32_server.on("/setTime", HTTP_GET, setTime);                                      // 设置时间
 
   // 开启或关闭WebDAV
   handleWebDavService();
@@ -300,9 +301,9 @@ void server_sta() {
     WiFi.enableIPv6(false);
   }
   // 静态IP
-  if (WiFi.STA.getStatusBits() & ESP_NETIF_HAS_STATIC_IP_BIT) {   // 是否已经配置了静态IP
+  if (WiFi.STA.getStatusBits() & ESP_NETIF_HAS_STATIC_IP_BIT) {  // 是否已经配置了静态IP
     WiFi.disconnect(false, false);
-    if (enableStaticIp) {   // 启用静态IP功能
+    if (enableStaticIp) {  // 启用静态IP功能
       WiFi.config(staticIp, gateway, subnet, dns);
     } else {
       WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE);
@@ -329,7 +330,7 @@ void server_sta() {
       break;
     } else {
       vTaskDelay(500 / portTICK_PERIOD_MS);
-      Serial.print('.');
+      // Serial.print('.');
     }
   }
 
@@ -342,21 +343,22 @@ void server_sta() {
       isServerInitialized = 1;
     }
 
-    esp32_server.onNotFound(handleUserRequest);                                  // fallback函数
-    esp32_server.on("/filelist", HTTP_GET, listUploadFile);                      // 列出文件
-    esp32_server.on("/downloadUploadFile", HTTP_GET, downloadUploadFile);        // 下载文件（断点续传）
-    esp32_server.on("/deleteUploadFile", HTTP_GET, deleteUploadFile);            // 删除文件
-    esp32_server.on("/upload", HTTP_POST, uploadFileRespond, handleFileUpload);  // 上传文件
-    esp32_server.on("/uploadStatus", HTTP_GET, handleUploadStatus);              // 查询上传状态（断点续传）
-    esp32_server.on("/categorylist_mp4", HTTP_GET, listVideoCategories_mp4);     // 列出视频分类（mp4）
-    esp32_server.on("/videolist_mp4", HTTP_GET, listVideo_mp4);                  // 列出视频列表（mp4）
-    esp32_server.on("/openvideo_mp4", HTTP_GET, openVideo_mp4);                  // 打开视频（mp4）
-    esp32_server.on("/saveText", HTTP_POST, handleSaveText);                     // 保存文本到txt文件
-    esp32_server.on("/getText", HTTP_GET, handleGetText);                        // 读取文本到txt文件
-    esp32_server.on("/serverConfig", HTTP_GET, serverConfig);                    // 跳转到服务器配置
-    esp32_server.on("/pageModeConversion", HTTP_GET, pageModeConversion);        // 模式转换网页
-    esp32_server.on("/modeConversion", HTTP_GET, modeConversion);                // 模式转换处理
-    esp32_server.on("/setTime", HTTP_GET, setTime);                              // 设置时间
+    esp32_server.onNotFound(handleUserRequest);                                          // fallback函数
+    esp32_server.on("/filelist", HTTP_GET, listUploadFile);                              // 列出文件
+    esp32_server.on("/downloadUploadFile", HTTP_GET, downloadUploadFile);                // 下载文件（断点续传）
+    esp32_server.on("/deleteUploadFile", HTTP_GET, deleteUploadFile);                    // 删除文件
+    esp32_server.on("/upload", HTTP_POST, uploadFileRespond, handleFileUpload);          // 上传文件
+    esp32_server.on("/uploadRaw", HTTP_POST, uploadRawRespond, nullptr, handleRawBody);  // 二进制直传上传
+    esp32_server.on("/uploadStatus", HTTP_GET, handleUploadStatus);                      // 查询上传状态（断点续传）
+    esp32_server.on("/categorylist_mp4", HTTP_GET, listVideoCategories_mp4);             // 列出视频分类（mp4）
+    esp32_server.on("/videolist_mp4", HTTP_GET, listVideo_mp4);                          // 列出视频列表（mp4）
+    esp32_server.on("/openvideo_mp4", HTTP_GET, openVideo_mp4);                          // 打开视频（mp4）
+    esp32_server.on("/saveText", HTTP_POST, handleSaveText);                             // 保存文本到txt文件
+    esp32_server.on("/getText", HTTP_GET, handleGetText);                                // 读取文本到txt文件
+    esp32_server.on("/serverConfig", HTTP_GET, serverConfig);                            // 跳转到服务器配置
+    esp32_server.on("/pageModeConversion", HTTP_GET, pageModeConversion);                // 模式转换网页
+    esp32_server.on("/modeConversion", HTTP_GET, modeConversion);                        // 模式转换处理
+    esp32_server.on("/setTime", HTTP_GET, setTime);                                      // 设置时间
 
     // Serial.println("HTTP server started");
     // vTaskDelay(3000 / portTICK_PERIOD_MS);
@@ -395,9 +397,9 @@ void server_ap_sta() {
     WiFi.enableIPv6(false);
   }
   // 静态IP
-  if (WiFi.STA.getStatusBits() & ESP_NETIF_HAS_STATIC_IP_BIT) {   // 是否已经配置了静态IP
+  if (WiFi.STA.getStatusBits() & ESP_NETIF_HAS_STATIC_IP_BIT) {  // 是否已经配置了静态IP
     WiFi.disconnect(false, false);
-    if (enableStaticIp) {   // 启用静态IP功能
+    if (enableStaticIp) {  // 启用静态IP功能
       WiFi.config(staticIp, gateway, subnet, dns);
     } else {
       WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE);
@@ -446,26 +448,27 @@ void server_ap_sta() {
       isServerInitialized = 1;
     }
 
-    esp32_server.onNotFound(handleUserRequest);                                  // fallback函数
-    esp32_server.on("/filelist", HTTP_GET, listUploadFile);                      // 列出文件
-    esp32_server.on("/downloadUploadFile", HTTP_GET, downloadUploadFile);        // 下载文件（断点续传）
-    esp32_server.on("/deleteUploadFile", HTTP_GET, deleteUploadFile);            // 删除文件
-    esp32_server.on("/upload", HTTP_POST, uploadFileRespond, handleFileUpload);  // 上传文件
-    esp32_server.on("/uploadStatus", HTTP_GET, handleUploadStatus);              // 查询上传状态（断点续传）
-    esp32_server.on("/categorylist_mp4", HTTP_GET, listVideoCategories_mp4);     // 列出视频分类（mp4）
-    esp32_server.on("/videolist_mp4", HTTP_GET, listVideo_mp4);                  // 列出视频列表（mp4）
-    esp32_server.on("/openvideo_mp4", HTTP_GET, openVideo_mp4);                  // 打开视频（mp4）
-    esp32_server.on("/saveText", HTTP_POST, handleSaveText);                     // 保存文本到txt文件
-    esp32_server.on("/getText", HTTP_GET, handleGetText);                        // 读取文本到txt文件
+    esp32_server.onNotFound(handleUserRequest);                                          // fallback函数
+    esp32_server.on("/filelist", HTTP_GET, listUploadFile);                              // 列出文件
+    esp32_server.on("/downloadUploadFile", HTTP_GET, downloadUploadFile);                // 下载文件（断点续传）
+    esp32_server.on("/deleteUploadFile", HTTP_GET, deleteUploadFile);                    // 删除文件
+    esp32_server.on("/upload", HTTP_POST, uploadFileRespond, handleFileUpload);          // 上传文件
+    esp32_server.on("/uploadRaw", HTTP_POST, uploadRawRespond, nullptr, handleRawBody);  // 二进制直传上传
+    esp32_server.on("/uploadStatus", HTTP_GET, handleUploadStatus);                      // 查询上传状态（断点续传）
+    esp32_server.on("/categorylist_mp4", HTTP_GET, listVideoCategories_mp4);             // 列出视频分类（mp4）
+    esp32_server.on("/videolist_mp4", HTTP_GET, listVideo_mp4);                          // 列出视频列表（mp4）
+    esp32_server.on("/openvideo_mp4", HTTP_GET, openVideo_mp4);                          // 打开视频（mp4）
+    esp32_server.on("/saveText", HTTP_POST, handleSaveText);                             // 保存文本到txt文件
+    esp32_server.on("/getText", HTTP_GET, handleGetText);                                // 读取文本到txt文件
     // esp32_server.on("/wifiConnect", HTTP_GET, wifiConnect);                      // 跳转到网页配网
-    esp32_server.on("/serverConfig", HTTP_GET, serverConfig);                    // 跳转到服务器配置
-    esp32_server.on("/pageModeConversion", HTTP_GET, pageModeConversion);        // 模式转换网页
-    esp32_server.on("/modeConversion", HTTP_GET, modeConversion);                // 模式转换处理
-    esp32_server.on("/setTime", HTTP_GET, setTime);                              // 设置时间
+    esp32_server.on("/serverConfig", HTTP_GET, serverConfig);              // 跳转到服务器配置
+    esp32_server.on("/pageModeConversion", HTTP_GET, pageModeConversion);  // 模式转换网页
+    esp32_server.on("/modeConversion", HTTP_GET, modeConversion);          // 模式转换处理
+    esp32_server.on("/setTime", HTTP_GET, setTime);                        // 设置时间
 
     // Serial.println("HTTP server started");
     // vTaskDelay(3000 / portTICK_PERIOD_MS);
-    
+
     // 创建网络时间同步任务
     createSntpTaskOnce();
 
