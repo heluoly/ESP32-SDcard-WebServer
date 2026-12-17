@@ -179,9 +179,9 @@ bool SdFile64::ensureReadBuffer() {
   if (_readBufUnavailable) {
     return false;
   }
-  _readBuf = (uint8_t *)heap_caps_aligned_alloc(64, kReadAheadSize, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  _readBuf = (uint8_t *)heap_caps_aligned_alloc(64, kReadAheadSize, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
   if (_readBuf == nullptr) {
-    _readBuf = (uint8_t *)heap_caps_aligned_alloc(64, kReadAheadSize, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+    _readBuf = (uint8_t *)heap_caps_aligned_alloc(64, kReadAheadSize, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   }
   if (_readBuf == nullptr) {
     _readBufUnavailable = true;

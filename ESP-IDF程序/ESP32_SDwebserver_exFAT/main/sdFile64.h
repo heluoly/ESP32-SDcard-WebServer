@@ -96,7 +96,7 @@ public:
   const char *lastResultName() const;
 
 private:
-  static constexpr size_t kReadAheadSize = 16 * 1024;
+  static constexpr size_t kReadAheadSize = 32 * 1024;
 
   bool openWith(const String &path, BYTE mode);
   bool ensureReadBuffer();

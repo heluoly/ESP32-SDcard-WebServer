@@ -332,9 +332,10 @@ static UploadContext *uploadCreateContext(AsyncWebServerRequest *request, const 
   ctx->writeIndex = kUploadNoBuffer;
 
   for (uint8_t i = 0; i < kUploadBufferCount; i++) {
-    ctx->buf[i] = static_cast<uint8_t *>(
-      heap_caps_aligned_alloc(64, kUploadBufferSize, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT)
-    );
+    ctx->buf[i] = static_cast<uint8_t *>(heap_caps_aligned_alloc(64, kUploadBufferSize, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT));
+    if (ctx->buf[i] == nullptr) {
+      ctx->buf[i] = static_cast<uint8_t *>(heap_caps_aligned_alloc(64, kUploadBufferSize, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    }
     if (ctx->buf[i] == nullptr) {
       uploadDestroyContext(ctx);
       request->send(500, "text/plain", "out of memory");
