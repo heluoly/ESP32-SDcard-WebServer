@@ -324,7 +324,7 @@
         border-radius: 6px;
         padding: 14px 16px;
         margin: 15px 0;
-        text-align: left;
+        text-align: center;
       }
       .resume-bar.show {
         display: block;
@@ -335,9 +335,13 @@
         font-size: 14px;
         margin-bottom: 10px;
         word-break: break-all;
+        text-align: center;
       }
       .resume-bar .resume-actions {
         display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
         gap: 10px;
       }
       .btn-warning {
@@ -395,6 +399,10 @@
         .btn {
           width: 100%;
           justify-content: center;
+        }
+        .resume-bar .resume-actions {
+          flex-direction: column;
+          align-items: center;
         }
         .files-grid {
           grid-template-columns: 1fr;
@@ -863,10 +871,51 @@
         if (!file) return;
 
         const resumeBar = document.getElementById("resume-bar");
-        resumeBar.classList.remove("show");
+        const resumeBtn = document.getElementById("resume-btn");
 
-        uploadMode = "resume";
-        doUpload(existingUploadSize);
+        resumeBtn.disabled = true;
+        resumeBtn.innerHTML =
+          '<span class="loading" style="width: 14px; height: 14px; border-width: 2px;"></span> 查询进度...';
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", `/uploadStatus?filename=${encodeURIComponent(file.name)}`, true);
+
+        xhr.onload = function () {
+          resumeBtn.disabled = false;
+          resumeBtn.innerHTML = '<i class="fas fa-play"></i> 继续上传';
+          try {
+            if (xhr.status !== 200) throw new Error("bad status");
+            const data = JSON.parse(xhr.responseText);
+
+            if (data.exists && data.size > 0 && data.size < file.size) {
+              existingUploadSize = data.size;
+              uploadMode = "resume";
+              resumeBar.classList.remove("show");
+              doUpload(existingUploadSize);
+            } else if (data.exists && data.size >= file.size) {
+              showStatus("文件已完整上传", "warning");
+              existingUploadSize = 0;
+              uploadMode = "full";
+              resumeBar.classList.remove("show");
+              document.getElementById("upload-btn").style.display = "inline-flex";
+            } else {
+              existingUploadSize = 0;
+              uploadMode = "full";
+              resumeBar.classList.remove("show");
+              doUpload(0);
+            }
+          } catch (e) {
+            showStatus("查询进度失败", "error");
+          }
+        };
+
+        xhr.onerror = function () {
+          resumeBtn.disabled = false;
+          resumeBtn.innerHTML = '<i class="fas fa-play"></i> 继续上传';
+          showStatus("查询进度失败: 网络不可用", "warning");
+        };
+
+        xhr.send();
       }
 
       function restartUpload() {
@@ -888,7 +937,7 @@
         };
 
         xhr.onerror = function () {
-          showStatus("删除旧文件失败，请重试", "error");
+          showStatus("删除旧文件失败", "error");
         };
 
         xhr.send();
@@ -934,7 +983,7 @@
         formData.append("file1", uploadBlob, file.name);
 
         const xhr = new XMLHttpRequest();
-        xhr.open("POST", "/upload", true);
+        xhr.open("POST", "/uploadRaw", true);
         xhr.setRequestHeader("X-Upload-Offset", String(offset));
 
         xhr.upload.addEventListener("progress", function (e) {
@@ -982,8 +1031,11 @@
           progressStatus.textContent = "上传已中断";
           uploadBtn.disabled = false;
           uploadBtn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> 开始上传';
-          uploadBtn.style.display = "inline-flex";
-          checkUploadStatus(file.name);
+          uploadBtn.style.display = "none";
+          const resumeBar = document.getElementById("resume-bar");
+          const resumeExistingSize = document.getElementById("resume-existing-size");
+          resumeExistingSize.textContent = "待查询";
+          resumeBar.classList.add("show");
         };
 
         xhr.send(formData);
