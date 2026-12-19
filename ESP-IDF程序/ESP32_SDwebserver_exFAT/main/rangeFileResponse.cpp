@@ -15,7 +15,7 @@ static bool parseU64(const String &s, uint64_t &out) {
   return true;
 }
 
-static String contentTypeForPath(const String &path) {
+String contentTypeForPath(const String &path) {
   if (path.endsWith(".html")) return "text/html";
   if (path.endsWith(".mp4")) return "video/mp4";
   if (path.endsWith(".vtt")) return "text/vtt";
