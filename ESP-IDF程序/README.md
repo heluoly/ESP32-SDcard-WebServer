@@ -25,7 +25,7 @@ ESP32_SDwebserver_exFAT版本编译方法：\
 1、找到你在电脑上安装ESP-IDF v5.5.6的安装目录，打开 `.\esp-idf\components\fatfs\src\ffconf.h` 文件，将 `#define FF_LBA64` 和 `#define FF_FS_EXFAT` 后的 0 改 1 \
 2、新建一个IDF工程项目，在上方选择信任工作区，把新建项目的main文件夹把里面的文件删除\
 3、将本项目中的程序文件复制到你新建的项目中\
-4、参照项目README.md修改代码中你所用的引脚号\
+4、参照项目根目录的 `README.md` 修改代码中你所用的引脚号\
 5、点击左下角小扳手开始编译，保持网络畅通，编译前会自动下载所需依赖\
 6、等待编译失败，项目会生成 `managed_components` 文件夹，将本项目下 `/补丁/esp-idf` 目录内的全部文件复制到 `managed_components` 文件夹，完成覆盖替换\
 7、编译完成后，点击左下角插头图标选择烧录方式，点击闪电图标进行烧录
