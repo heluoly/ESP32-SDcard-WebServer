@@ -14,9 +14,9 @@
 ESP32_SDwebserver_idf版本编译方法：\
 1、新建一个IDF工程项目，在上方选择信任工作区，把新建项目的main文件夹把里面的文件删除\
 2、将本项目中的程序文件复制到你新建的项目中\
-3、参照项目根目录的README.md修改代码中你所用的引脚号\
+3、参照项目根目录的 `README.md` 修改代码中你所用的引脚号\
 4、点击左下角小扳手开始编译，保持网络畅通，编译前会自动下载所需依赖\
-5、等待编译失败，项目会生成managed_components文件夹，将本项目下 `/补丁/esp-idf` 目录内的全部文件复制到managed_components文件夹，完成覆盖替换\
+5、等待编译失败，项目会生成 `managed_components` 文件夹，将本项目下 `/补丁/esp-idf` 目录内的全部文件复制到 `managed_components` 文件夹，完成覆盖替换\
 6、编译完成后，点击左下角插头图标选择烧录方式，点击闪电图标进行烧录
 
 
@@ -27,7 +27,7 @@ ESP32_SDwebserver_exFAT版本编译方法：\
 3、将本项目中的程序文件复制到你新建的项目中\
 4、参照项目README.md修改代码中你所用的引脚号\
 5、点击左下角小扳手开始编译，保持网络畅通，编译前会自动下载所需依赖\
-6、等待编译失败，项目会生成managed_components文件夹，将本项目下 `/补丁/esp-idf` 目录内的全部文件复制到managed_components文件夹，完成覆盖替换\
+6、等待编译失败，项目会生成 `managed_components` 文件夹，将本项目下 `/补丁/esp-idf` 目录内的全部文件复制到 `managed_components` 文件夹，完成覆盖替换\
 7、编译完成后，点击左下角插头图标选择烧录方式，点击闪电图标进行烧录
 
 
@@ -38,9 +38,11 @@ ESP32_SDwebserver_exFAT版本编译方法：\
 
 
 一些使用上的问题：\
-1、在使用过程中如果遇到串口类似报错：\
-E (1456874) sdmmc_cmd: sdmmc_read_sectors_dma: sdmmc_send_cmd returned 0x107, status 0xb00\
-E (1456875) diskio_sdmmc: sdmmc_read_blocks failed (0x107)\
+1、在使用过程中如果遇到串口类似报错：
+```
+E (1456874) sdmmc_cmd: sdmmc_read_sectors_dma: sdmmc_send_cmd returned 0x107, status 0xb00
+E (1456875) diskio_sdmmc: sdmmc_read_blocks failed (0x107)
+```
 先排除硬件连接问题，还有可能是内存卡的性能不足导致读取超时，可以调大超时触发时间，将`.\esp-idf\components\esp_driver_sdmmc\src\sdmmc_host.c` 文件里的`const uint32_t data_timeout_ms = 100;`里100改为500，然后再重新编译固件\
 2、一些电视芯片可能不支持硬解H.264的4K 60fps视频，但是支持硬解H.265的4K 60fps视频，遇到无法播放的视频可以尝试转码成H.265格式
 
